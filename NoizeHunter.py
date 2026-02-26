@@ -1,10 +1,12 @@
 import pyaudio
 import numpy as np
 import time
+import random
+import requests
 
 # --- CONFIGURATION (Clean & Easy to change) ---
 THRESHOLD_DB = 40 
-ALERT_DURATION = 5  # Seconds of noise required
+ALERT_DURATION = 1  # Seconds of noise required
 CHUNK = 1024         
 FS = 44100           
 
@@ -14,6 +16,39 @@ def get_decibels(data):
     # Use float64 to prevent overflow errors during squaring
     rms = np.sqrt(np.mean(samples.astype(np.float64)**2))
     return 20 * np.log10(rms) if rms > 0 else 0
+
+
+
+
+def send_discord_alert(db_level, location, floor):
+    # Paste your secret URL here
+    url = "https://discordapp.com/api/webhooks/1476603586829090828/f7bjZs3WsFTbT7MUvWPVgBqJ4s79gD7LyTKzZh_juy_Hs2VWqj1rRmqYQ0pigabm_CAc"
+    
+    # This is the "Data Package" we send
+    payload = {
+    "content": f"🚨 **NOISE ALERT**\n**Floor:** {floor}\n**Area:** {location}\n**Volume:** {db_level:.1f} dB"
+}
+    
+    # Send it!
+    requests.post(url, json=payload)
+    print("Alert sent to Discord!")
+
+
+
+
+
+
+
+
+def location():
+
+    floor = random.randint(1, 5)
+    location = random.randint(1, 10)
+
+
+    return floor, location
+        
+
 
 # --- INITIALIZATION ---
 p = pyaudio.PyAudio()
@@ -36,11 +71,19 @@ try:
             
             elapsed = time.time() - start_time
             # Visual feedback: Shows dB and a 'loading bar' for time
-            print(f"LOUD! {db:.1f} dB | Timer: {elapsed:.1f}/10s".ljust(40), end='\r')
+            print(f"LOUD! {db:.1f} dB | Timer: {elapsed:.1f}/5s".ljust(40), end='\r')
 
             if elapsed >= ALERT_DURATION:
                 print(f"\n\n[!] ALERT: Sustained noise detected!")
                 print("[!] ACTION: Contacting Librarian...")
+
+
+                current_floor, current_area = location()
+                send_discord_alert(db,current_floor, current_area)
+
+
+
+
                 break 
         else:
             # Clear the timer if it gets quiet
