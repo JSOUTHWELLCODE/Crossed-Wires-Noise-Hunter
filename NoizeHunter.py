@@ -6,7 +6,7 @@ import requests
 
 # --- CONFIGURATION (Clean & Easy to change) ---
 THRESHOLD_DB = 40 
-ALERT_DURATION = 1  # Seconds of noise required
+ALERT_DURATION = 5  # Seconds of noise required
 CHUNK = 1024         
 FS = 44100           
 
@@ -15,14 +15,14 @@ def get_decibels(data):
     samples = np.frombuffer(data, dtype=np.int16)
     # Use float64 to prevent overflow errors during squaring
     rms = np.sqrt(np.mean(samples.astype(np.float64)**2))
-    return 20 * np.log10(rms) if rms > 0 else 0
+    return 20 * np.log10(rms) if rms > 0 else 0. #if no sound its ok there is no ecxeption 
 
 
 
 
 def send_discord_alert(db_level, location, floor):
     # Paste your secret URL here
-    url = "https://discordapp.com/api/webhooks/1476603586829090828/f7bjZs3WsFTbT7MUvWPVgBqJ4s79gD7LyTKzZh_juy_Hs2VWqj1rRmqYQ0pigabm_CAc"
+    url = "ENTER_URL_FOR_DISCORD"
     
     # This is the "Data Package" we send
     payload = {
